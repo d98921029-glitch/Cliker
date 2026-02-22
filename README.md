@@ -1,2 +1,0 @@
-# Cliker
-Popo

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Galaxy Tap</title>
+<style>
+body{
+margin:0;
+font-family:Arial;
+text-align:center;
+color:white;
+background:linear-gradient(135deg,#1a0033,#000000,#001f3f);
+background-size:400% 400%;
+animation:bg 10s infinite alternate;
+}
+@keyframes bg{
+0%{background-position:left;}
+100%{background-position:right;}
+}
+h1{margin-top:20px;}
+#coins{font-size:28px;margin:10px;}
+button{
+padding:15px 25px;
+margin:5px;
+border:none;
+border-radius:12px;
+font-size:16px;
+cursor:pointer;
+background:linear-gradient(45deg,#ff00cc,#3333ff);
+color:white;
+}
+#clickBtn{
+width:200px;
+height:200px;
+border-radius:50%;
+font-size:24px;
+background:linear-gradient(45deg,#00ffff,#0066ff);
+box-shadow:0 0 30px cyan;
+}
+.menu{
+margin-top:15px;
+}
+</style>
+</head>
+<body>
+
+<h1>🌌 Galaxy Tap</h1>
+<div id="coins">Монеты: 0</div>
+<button id="clickBtn">TAP</button>
+
+<div class="menu">
+<h2>Улучшения</h2>
+<div id="upgrades"></div>
+</div>
+
+<div class="menu">
+<h2>Авто</h2>
+<div id="auto"></div>
+</div>
+
+<div class="menu">
+<h2>Клик усиления</h2>
+<div id="clickUp"></div>
+</div>
+
+<div class="menu">
+<h2>Миры</h2>
+<div id="worlds"></div>
+</div>
+
+<div class="menu">
+<h2>Престиж</h2>
+<button onclick="prestige()">Сделать престиж</button>
+<div id="prestigeInfo">Престиж очки: 0</div>
+</div>
+
+<script>
+let coins=0;
+let clickPower=1;
+let autoPower=0;
+let prestigePoints=0;
+let boost=false;
+
+const coinText=document.getElementById("coins");
+
+function update(){
+coinText.innerText="Монеты: "+Math.floor(coins);
+document.getElementById("prestigeInfo").innerText="Престиж очки: "+prestigePoints;
+}
+
+document.getElementById("clickBtn").onclick=function(){
+let power=clickPower;
+if(boost) power*=2;
+coins+=power;
+update();
+}
+
+setInterval(function(){
+coins+=autoPower;
+update();
+},1000);
+
+/* 10 улучшений */
+for(let i=1;i<=10;i++){
+let cost=50*i;
+let btn=document.createElement("button");
+btn.innerText="Улучшение +"+i+" ("+cost+")";
+btn.onclick=function(){
+if(coins>=cost){
+coins-=cost;
+clickPower+=i;
+cost*=2;
+btn.innerText="Улучшение +"+i+" ("+cost+")";
+}
+}
+document.getElementById("upgrades").appendChild(btn);
+}
+
+/* 5 авто */
+for(let i=1;i<=5;i++){
+let cost=200*i;
+let btn=document.createElement("button");
+btn.innerText="Авто +"+i+" ("+cost+")";
+btn.onclick=function(){
+if(coins>=cost){
+coins-=cost;
+autoPower+=i;
+cost*=2;
+btn.innerText="Авто +"+i+" ("+cost+")";
+}
+}
+document.getElementById("auto").appendChild(btn);
+}
+
+/* 4 усиления клика */
+for(let i=1;i<=4;i++){
+let cost=300*i;
+let btn=document.createElement("button");
+btn.innerText="Клик x+"+i+" ("+cost+")";
+btn.onclick=function(){
+if(coins>=cost){
+coins-=cost;
+clickPower+=i*2;
+cost*=2;
+btn.innerText="Клик x+"+i+" ("+cost+")";
+}
+}
+document.getElementById("clickUp").appendChild(btn);
+}
+
+/* 1 буст */
+let boostBtn=document.createElement("button");
+boostBtn.innerText="Буст x2 (1000)";
+boostBtn.onclick=function(){
+if(coins>=1000){
+coins-=1000;
+boost=true;
+setTimeout(()=>boost=false,10000);
+}
+}
+document.getElementById("clickUp").appendChild(boostBtn);
+
+/* 5 миров */
+let worlds=[
+{cost:1000,name:"Луна"},
+{cost:5000,name:"Марс"},
+{cost:15000,name:"Кибер Мир"},
+{cost:50000,name:"Разлом"},
+{cost:100000,name:"Бесконечность"}
+];
+
+worlds.forEach(w=>{
+let btn=document.createElement("button");
+btn.innerText=w.name+" ("+w.cost+")";
+btn.onclick=function(){
+if(coins>=w.cost){
+coins-=w.cost;
+document.body.style.background="black";
+alert("Открыт мир: "+w.name);
+}
+}
+document.getElementById("worlds").appendChild(btn);
+});
+
+/* престиж */
+function prestige(){
+if(coins>=50000){
+prestigePoints++;
+coins=0;
+clickPower=1+prestigePoints;
+autoPower=0;
+alert("Престиж! Теперь клик сильнее!");
+}
+}
+
+update();
+</script>
+
+</body>
+  </html>
